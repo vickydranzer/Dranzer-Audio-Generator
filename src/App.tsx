@@ -33,17 +33,11 @@ interface GeneratedAudio {
   createdAt: string;
 }
 
-const DEFAULT_SCRIPT = `What if every spark of inspiration actually had a place to grow?
+const DEFAULT_SCRIPT = `Hi, I’m Vicky, a video editor. I built DAG to power my own video projects with fast, crisp AI voiceovers—and made it completely free so fellow editors and creators can elevate their work too.`;
 
-From weekend room refreshes to your next big creative leap, organize visual boards, refine your style, and turn half-formed ideas into real plans.
-
-Search. Save. Create.
-
-Pinterest. Bring your ideas to life.`;
-
-const DEFAULT_DIRECTION = `Voice: Bright, polished, young American female commercial narrator with a natural "vocal smile" and crisp, studio-clean diction.
-Tone: Upbeat, modern, inspiring, and effortlessly confident—like an Apple or Pinterest product launch ad. Not overly salesy or shouty.
-Pacing: Snappy SaaS-promo tempo (slightly brisk). Start curious and inviting on the first line, flow smoothly through the middle features, hit "Search. Save. Create." with tight, rhythmic separation, and slow slightly for a warm, confident landing on "Pinterest. Bring your ideas to life."`;
+const DEFAULT_DIRECTION = `Voice: Bright, polished, studio-clean female commercial narrator with crisp diction and a natural vocal smile.
+Tone: Warm, upbeat, modern, and effortlessly confident—friendly and genuine, never overly salesy.
+Pacing: Snappy, natural creator-promo tempo with clean pauses and a warm, welcoming finish.`;
 
 const BAR_COUNT = 112;
 const CROSSFADE_SECONDS = 0.24;
@@ -109,6 +103,23 @@ export default function App() {
   const [voiceName, setVoiceName] = useState<VoiceId>("Kore");
   const [targetDuration, setTargetDuration] = useState<number>(15);
   const [direction, setDirection] = useState(DEFAULT_DIRECTION);
+
+  const handleSelectVoice = (nextVoiceId: VoiceId) => {
+    setVoiceName(nextVoiceId);
+    const nextVoice = VOICE_ROSTER.find((v) => v.id === nextVoiceId);
+    if (!nextVoice) return;
+    setDirection((prev) => {
+      if (!prev.trim()) return prev;
+      if (nextVoice.gender === "Male") {
+        return prev
+          .replace(/\bfemale\b/gi, (m) => (m[0] === "F" ? "Male" : "male"))
+          .replace(/\bwoman\b/gi, (m) => (m[0] === "W" ? "Man" : "man"));
+      }
+      return prev
+        .replace(/\bmale\b/gi, (m) => (m[0] === "M" ? "Female" : "female"))
+        .replace(/\bman\b/gi, (m) => (m[0] === "M" ? "Woman" : "woman"));
+    });
+  };
 
   const [clips, setClips] = useState<GeneratedAudio[]>([]);
   const [activeClipId, setActiveClipId] = useState<string | null>(null);
@@ -686,7 +697,7 @@ export default function App() {
                     <button
                       key={voice.id}
                       type="button"
-                      onClick={() => setVoiceName(voice.id)}
+                      onClick={() => handleSelectVoice(voice.id)}
                       className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors ${
                         selected
                           ? "border-zinc-900 bg-zinc-900 text-white"

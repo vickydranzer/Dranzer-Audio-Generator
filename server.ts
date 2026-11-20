@@ -10,6 +10,25 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_VOICES = new Set(["Kore", "Zephyr", "Puck", "Charon", "Fenrir"]);
+const MALE_VOICES = new Set(["Puck", "Charon", "Fenrir"]);
+
+function alignStyleWithVoiceGender(style: string, voiceName: string): string {
+  const isMale = MALE_VOICES.has(voiceName);
+  const cleaned = isMale
+    ? style
+        .replace(/\bfemale\b/gi, "male")
+        .replace(/\bwoman\b/gi, "man")
+        .replace(/\bgirl\b/gi, "guy")
+    : style
+        .replace(/\bmale\b/gi, "female")
+        .replace(/\bman\b/gi, "woman");
+
+  const genderHint = isMale
+    ? "Spoken by a natural male voice."
+    : "Spoken by a natural female voice.";
+
+  return cleaned.trim() ? `${genderHint} ${cleaned.trim()}` : genderHint;
+}
 
 interface BeatPayload {
   id: string;
@@ -324,15 +343,16 @@ async function startServer() {
         ? `Target total duration: approximately ${targetSec} seconds. Pace the delivery and natural pauses so the complete read finishes smoothly near ${targetSec} seconds.`
         : "";
 
-      const directStyle = [baseStyle, durationNote].filter(Boolean).join(" ");
+      const rawDirectStyle = [baseStyle, durationNote]
+        .filter(Boolean)
+        .join(" ");
+      const directStyle = alignStyleWithVoiceGender(rawDirectStyle, voiceName);
 
       const parts = useFullScript
         ? [
             {
               text: body.fullScript!.trim(),
-              ...(directStyle
-                ? { speechMetadata: { style: directStyle } }
-                : {}),
+              speechMetadata: { style: directStyle },
             },
           ]
         : activeBeats.map((beat) => {
